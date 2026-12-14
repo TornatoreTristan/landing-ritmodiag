@@ -20,14 +20,6 @@ const { data } = Astro.props;
 
 <Layout title={`Simulateur DPE - ${data.city_name} | RITMODiag`} description={`Estimez le prix de votre DPE ${aVille(data.city_name)} avec notre simulateur en ligne.`} ville={data.city_name} slug={data.slug} telephone={data.telephone} hideMobileCta>
   <style>body { background: white !important; }</style>
-  <script is:inline>
-    window.addEventListener('message', (e) => {
-      if (e.data?.type === 'ritmo_embed_event') {
-        window.dataLayer = window.dataLayer || []
-        window.dataLayer.push(e.data)
-      }
-    })
-  </script>
   {data.iframe_simulateur ? (
     <iframe
       src={data.iframe_simulateur}
