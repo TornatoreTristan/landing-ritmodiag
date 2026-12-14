@@ -1,0 +1,47 @@
+---
+// Relaie les événements du simulateur Backbone (iframe) vers le dataLayer GTM.
+// Inclus une seule fois, dans Layout.astro juste après le snippet GTM.
+---
+<script is:inline>
+  (function () {
+    var ALLOWED_ORIGIN = 'https://backbone.ritmodiag.com';
+    // Événements attendus par GTM-M3S4JH7
+    var ALLOWED_EVENTS = {
+      embed_loaded: true,
+      embed_step_view: true,
+      embed_step_complete: true,
+      embed_abandon: true,
+      embed_lead_generated: true,
+      embed_quote_requested: true
+    };
+    // Événements à n'envoyer qu'une fois par page (évite les doubles conversions)
+    var ONCE = { embed_loaded: true, embed_lead_generated: true, embed_quote_requested: true };
+    var sent = {};
+
+    window.dataLayer = window.dataLayer || [];
+
+    window.addEventListener('message', function (e) {
+      if (e.origin !== ALLOWED_ORIGIN) return;
+      var d = e.data;
+      if (typeof d === 'string') {
+        try { d = JSON.parse(d); } catch (err) { return; }
+      }
+      if (!d || d.type !== 'ritmo_embed_event' || !ALLOWED_EVENTS[d.event]) return;
+      if (ONCE[d.event]) {
+        if (sent[d.event]) return;
+        sent[d.event] = true;
+      }
+
+      // Uniquement des données non personnelles : pas de nom, email, téléphone ni code postal.
+      window.dataLayer.push({
+        event: d.event,
+        embed_organization: d.organization || null,
+        embed_step: d.step || d.last_step || null,
+        embed_step_index: typeof d.step_index === 'number' ? d.step_index : null,
+        embed_source: d.source || 'ritmo_embed',
+        // Identifiant commun pour dédupliquer Pixel Meta et CAPI si besoin
+        embed_event_id: d.event + '_' + (d.timestamp || Date.now())
+      });
+    });
+  })();
+</script>

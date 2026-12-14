@@ -4,6 +4,7 @@ import '../styles/global.css';
 import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import logo from '../assets/logo-ritmodiag-diagnostics-immobiliers-dpe.svg'
 import PhoneIcon from '../components/phone-icon.astro'
+import RitmoEmbedRelay from '../components/ritmo-embed-relay.astro'
 import VerificateurDiagnostics from '../components/verificateur-diagnostics.astro'
 
 interface Agence {
@@ -159,6 +160,7 @@ const ogImage = new URL('/og-image.jpg', Astro.site || 'https://ritmodiag.com').
 			})(window,document,'script','dataLayer','GTM-M3S4JH7');
 		</script>
 		<!-- End Google Tag Manager -->
+		<RitmoEmbedRelay />
 	</head>
 	<body class="bg-primary/2">
 		<!-- Google Tag Manager (noscript) -->
